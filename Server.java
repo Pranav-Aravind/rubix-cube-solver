@@ -10,7 +10,7 @@ public class Server {
             try (exchange) {
                 ArrayList<Cube> cubes = RubixCube.buildRubixCube();
                 byte[] body = cubes.stream()
-                        .map(x -> x.d + "," + x.r + "," + x.c)
+                        .map(x -> x.r + "," + x.c + "," + x.d)
                         .collect(java.util.stream.Collectors.joining(";"))
                         .getBytes(java.nio.charset.StandardCharsets.UTF_8);
                 exchange.getResponseHeaders().set("Content-Type", "text/plain; charset=utf-8");

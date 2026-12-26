@@ -1,9 +1,9 @@
 public class Cube {
-    final int d, r, c;
+    final int r, c, d;
 
-    Cube(int d, int r, int c) {
-        this.d = d;
+    Cube(int r, int c, int d) {
         this.r = r;
         this.c = c;
+        this.d = d;
     }
 }

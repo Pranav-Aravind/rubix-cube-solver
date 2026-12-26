@@ -43,16 +43,16 @@ async function buildCube() {
     const faces = [
       c === 3 ? orange : inside, // right
       c === 1 ? red    : inside, // left
-      r === 1 ? white  : inside, // top
-      r === 3 ? yellow : inside, // bottom
-      d === 1 ? blue   : inside, // front
-      d === 3 ? green  : inside, // back
+      d === 1 ? white  : inside, // top
+      d === 3 ? yellow : inside, // bottom
+      r === 1 ? blue   : inside, // front
+      r === 3 ? green  : inside, // back
     ];
 
     const cubie = new THREE.Mesh(box, faces);
     cubie.add(new THREE.LineSegments(edges, black));
-    cubie.position.set(c - 2, 2 - r, 2 - d);
-    scene.add(cubie);
+    cubie.position.set(c - 2, 2 - d, 2 - r); // x, y, z
+    scene.add(cubie); 
   }
   views.forEach(draw => draw());
 }
