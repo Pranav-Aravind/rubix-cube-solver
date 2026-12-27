@@ -23,38 +23,32 @@ const edges = new THREE.EdgesGeometry(box);
 const black = new THREE.LineBasicMaterial({ color: "black" });
 
 const paint = color => new THREE.MeshBasicMaterial({ color });
-const inside = paint("#222");
-const white = paint("white");
-const yellow = paint("yellow");
-const green = paint("green");
-const blue = paint("blue");
-const red = paint("red");
-const orange = paint("orange");
+const paints = {
+  W: paint("white"),
+  Y: paint("yellow"),
+  G: paint("green"),
+  B: paint("blue"),
+  R: paint("red"),
+  O: paint("orange"),
+  "-": paint("#222"),
+};
 
-async function buildCube() {
-  const res = await fetch("/api/build");
+async function loadCube(path) {
+  const res = await fetch(path);
   if (!res.ok) throw new Error(`Request failed: ${res.status}`);
 
   scene.clear();
   for (const item of (await res.text()).split(";")) {
-    const [d, r, c] = item.split(",").map(Number);
-
-    // order: right, left, top, bottom, front, back
-    const faces = [
-      c === 3 ? orange : inside, // right
-      c === 1 ? red    : inside, // left
-      d === 1 ? white  : inside, // top
-      d === 3 ? yellow : inside, // bottom
-      r === 1 ? blue   : inside, // front
-      r === 3 ? green  : inside, // back
-    ];
+    const [r, c, d, letters] = item.split(",");
+    const faces = [...letters].map(letter => paints[letter]);
 
     const cubie = new THREE.Mesh(box, faces);
     cubie.add(new THREE.LineSegments(edges, black));
     cubie.position.set(c - 2, 2 - d, 2 - r); // x, y, z
-    scene.add(cubie); 
+    scene.add(cubie);
   }
   views.forEach(draw => draw());
 }
 
-document.getElementById("build").addEventListener("click", buildCube);
+document.getElementById("build").addEventListener("click", () => loadCube("/api/build"));
+document.getElementById("scramble").addEventListener("click", () => loadCube("/api/scramble"));

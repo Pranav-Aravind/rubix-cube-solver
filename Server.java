@@ -10,7 +10,24 @@ public class Server {
             try (exchange) {
                 ArrayList<Cube> cubes = RubixCube.buildRubixCube();
                 byte[] body = cubes.stream()
-                        .map(x -> x.r + "," + x.c + "," + x.d)
+                        .map(Cube::toString)
+                        .collect(java.util.stream.Collectors.joining(";"))
+                        .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                exchange.getResponseHeaders().set("Content-Type", "text/plain; charset=utf-8");
+                exchange.sendResponseHeaders(200, body.length);
+                exchange.getResponseBody().write(body);
+            } catch (Throwable t) {
+                t.printStackTrace(); 
+                throw t;
+            }
+        });
+
+        server.createContext("/api/scramble", exchange -> {
+            try (exchange) {
+                ArrayList<Cube> cubes = RubixCube.scramble(RubixCube.buildRubixCube());
+
+                byte[] body = cubes.stream()
+                        .map(Cube::toString)
                         .collect(java.util.stream.Collectors.joining(";"))
                         .getBytes(java.nio.charset.StandardCharsets.UTF_8);
                 exchange.getResponseHeaders().set("Content-Type", "text/plain; charset=utf-8");
